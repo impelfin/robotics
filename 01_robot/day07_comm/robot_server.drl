@@ -1,0 +1,49 @@
+# robot_server.drl — Day 7: 두산 협동로봇 소켓 서버 (공통 표준 프로토콜 v1)
+# 이 파일의 명령/응답 이름·형식은 전원 공통 표준이다. 팀별로 바꾸지 않는다.
+# 20002는 교육용 예시 포트이며 DART 기본 포트가 아니다.
+PORT = 20002
+sock = server_socket_open(PORT)
+tp_log("TCP/IP 서버 대기 중 (192.168.1.100:20002)")
+robot_state = "IDLE"          # IDLE(대기) / BUSY(작업 중) / ERROR
+
+while True:
+    res, rx_data = server_socket_read(sock, length=64, timeout=-1)
+    if res > 0:
+        cmd = rx_data.decode('utf-8').strip()
+        if cmd == "STATUS":
+            # 상태 조회: STATE:IDLE / STATE:BUSY / STATE:ERROR
+            server_socket_write(sock, ("STATE:" + robot_state + "\n").encode('utf-8'))
+        elif cmd == "JOB_1":
+            if robot_state == "BUSY":
+                server_socket_write(sock, b"BUSY:JOB_1\n")
+            else:
+                robot_state = "BUSY"
+                server_socket_write(sock, b"RUNNING:JOB_1\n")
+                pick_and_place(0, 0, 150)
+                robot_state = "IDLE"
+                server_socket_write(sock, b"DONE:JOB_1\n")
+        elif cmd == "JOB_2":
+            if robot_state == "BUSY":
+                server_socket_write(sock, b"BUSY:JOB_2\n")
+            else:
+                robot_state = "BUSY"
+                server_socket_write(sock, b"RUNNING:JOB_2\n")
+                pick_and_place(0, 60, 150)
+                robot_state = "IDLE"
+                server_socket_write(sock, b"DONE:JOB_2\n")
+        elif cmd == "JOB_3":
+            if robot_state == "BUSY":
+                server_socket_write(sock, b"BUSY:JOB_3\n")
+            else:
+                robot_state = "BUSY"
+                server_socket_write(sock, b"RUNNING:JOB_3\n")
+                pick_and_place(0, 120, 150)
+                robot_state = "IDLE"
+                server_socket_write(sock, b"DONE:JOB_3\n")
+        elif cmd == "EXIT":
+            server_socket_write(sock, b"BYE\n")
+            break
+        else:
+            server_socket_write(sock, b"ERR:UNKNOWN_CMD\n")
+
+server_socket_close(sock)

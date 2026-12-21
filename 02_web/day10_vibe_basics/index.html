@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>내 첫 웹서비스</title>
+</head>
+<body style="font-family: sans-serif; padding: 24px;">
+  <h1>내 첫 웹서비스</h1>
+  <button id="btn">눌러보기</button>
+  <p id="out">버튼을 눌러 보세요.</p>
+
+<script>
+  // 버튼을 누르면 PC 서버의 /api/hello를 부르고, 받은 message를 화면에 보여 준다.
+  document.getElementById("btn").onclick = async () => {
+    const out = document.getElementById("out");
+    try {
+      const res = await fetch("http://localhost:8000/api/hello");
+      const data = await res.json();
+      out.textContent = data.message;
+    } catch (e) {
+      out.textContent = "서버에 연결할 수 없어요";
+    }
+  };
+</script>
+</body>
+</html>

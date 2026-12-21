@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>로봇에게 작업 보내기 (ROBOT_MODE=mock/real, 교육용)</title>
+</head>
+<body style="font-family: sans-serif; padding: 24px;">
+  <h1>로봇에게 작업 보내기</h1>
+  <p>현재 모드: <strong id="modeBadge">-</strong> / 연결: <span id="connectedBadge">-</span></p>
+  <p id="modeNote">같은 JOB 버튼은 작업 중·대기 중일 때 잠깁니다(busy). 서버도 중복 요청을 거부합니다.</p>
+  <button id="btn-JOB_1" onclick="sendJob('JOB_1')">JOB_1 보내기</button>
+  <button id="btn-JOB_2" onclick="sendJob('JOB_2')">JOB_2 보내기</button>
+  <button id="btn-JOB_3" onclick="sendJob('JOB_3')">JOB_3 보내기</button>
+  <p id="result">아직 아무 요청도 보내지 않았어요.</p>
+  <p id="requestId">최근 요청 ID: -</p>
+  <hr />
+  <h2>현재 상태</h2>
+  <pre id="status">불러오는 중...</pre>
+
+<script>
+  const API = "http://localhost:8000";
+  const JOBS = ["JOB_1", "JOB_2", "JOB_3"];
+  let sending = false;
+
+  function updateButtons(s) {
+    JOBS.forEach((jobId) => {
+      const btn = document.getElementById("btn-" + jobId);
+      const isCurrent = s.state === "WORKING" && s.current_job === jobId;
+      const isQueued = Array.isArray(s.queue_list) && s.queue_list.some((q) => q.job_id === jobId);
+      btn.disabled = s.state === "ERROR" || isCurrent || isQueued;
+    });
+  }
+
+  async function sendJob(jobId) {
+    if (sending) return;                  // 요청이 나가는 동안 중복 클릭 방지
+    sending = true;
+    JOBS.forEach((id) => (document.getElementById("btn-" + id).disabled = true));
+    document.getElementById("result").textContent = jobId + " 요청 보내는 중...";
+    try {
+      const res = await fetch(API + "/api/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ job_id: jobId }),
+      });
+      const data = await res.json();
+      document.getElementById("result").textContent = JSON.stringify(data);
+      if (data.request_id) {
+        document.getElementById("requestId").textContent = "최근 요청 ID: " + data.request_id;
+      }
+    } catch (e) {
+      document.getElementById("result").textContent = "서버에 연결할 수 없어요: " + e.message;
+    } finally {
+      sending = false;
+      refreshStatus();
+    }
+  }
+
+  async function refreshStatus() {
+    try {
+      const res = await fetch(API + "/api/status");
+      const s = await res.json();
+      document.getElementById("status").textContent = JSON.stringify(s, null, 2);
+      document.getElementById("modeBadge").textContent = s.mode;
+      document.getElementById("connectedBadge").textContent = s.connected ? "연결됨" : "끊김";
+      document.getElementById("modeNote").textContent = s.mode === "REAL"
+        ? "REAL(실물 로봇) 모드입니다. E-Stop 위치와 작업 공간을 확인하고, 같은 JOB 버튼은 작업 중 잠깁니다(busy)."
+        : "MOCK(가짜 로봇) 모드입니다. 실제 로봇은 움직이지 않습니다. 같은 JOB 버튼은 작업 중·대기 중일 때 잠깁니다(busy).";
+      if (!sending) updateButtons(s);
+    } catch (e) {
+      document.getElementById("status").textContent = "서버에 연결할 수 없어요";
+    }
+  }
+  setInterval(refreshStatus, 1000);
+  refreshStatus();
+</script>
+</body>
+</html>

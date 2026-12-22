@@ -14,7 +14,7 @@ def pick_and_place(offset_x, offset_y, work_vel):
     approach_place = trans(target_place, [0, 0, 50, 0, 0, 0], DR_BASE)
 
     # 1. 접근 및 파지
-    movej(approach_pick, vel=60, acc=60)
+    movejx(approach_pick, vel=60, acc=60)
     movel(target_pick, vel=50, acc=100)
     set_digital_output(1, ON)   # 그리퍼 닫기 (또는 그리퍼 전용 명령어)
     wait(0.5)

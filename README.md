@@ -9,6 +9,14 @@
 
 ---
 
+## 로봇-웹서비스 연동 구조
+
+![로봇-웹서비스 연동 구조 (v1.0 단일 백엔드)](assets/robot-web-architecture.png)
+
+브라우저 UI는 `robot_backend.py`(FastAPI 단일 백엔드)에 HTTP(JSON)로 요청하고, 백엔드는 `ROBOT_MODE` 값에 따라 가짜 로봇(`mock`) 또는 두산 협동로봇(`real`, TCP 소켓 `192.168.1.100:20002`)과 연결합니다.
+
+---
+
 ## 1. 폴더 한눈에 보기
 
 ```text

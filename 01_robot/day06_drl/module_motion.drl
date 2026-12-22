@@ -6,7 +6,8 @@ DO_PICK = 1
 DO_PLACE = 2
 PULSE_SEC = 0.5
 SETTLE_SEC = 0.3     # 목표 위치 도착 후 정지 대기
-GRIP_WAIT_SEC = 1.0  # 펄스 후 그리퍼 완전 개폐 대기
+GRIP_WAIT_SEC = 1.0       # 열기(해제) 후 완전 열림 대기
+GRIP_CLOSE_WAIT_SEC = 2.0  # 닫기(파지) 후 완전 파지 대기
 APPROACH_Z = 100.0   # 접근·이동 안전 상승 높이(mm)
 
 HOME_POS = posj(0, 0, 90, 0, 90, 0)
@@ -29,7 +30,7 @@ def pick_and_place(offset_x, offset_y, work_vel):
     set_digital_output(DO_PICK, 1)   # 그리퍼 닫기 (1번 핀 0.5초 펄스)
     wait(PULSE_SEC)
     set_digital_output(DO_PICK, 0)
-    wait(GRIP_WAIT_SEC)
+    wait(GRIP_CLOSE_WAIT_SEC)
     movel(approach_pick, vel=work_vel, acc=250)
 
     # 2. 이동 및 적재

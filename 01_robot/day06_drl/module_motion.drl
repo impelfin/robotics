@@ -2,6 +2,10 @@
 set_velx(120)
 set_accx(250)
 
+DO_PICK = 1
+DO_PLACE = 2
+PULSE_SEC = 0.5
+
 HOME_POS = posj(0, 0, 90, 0, 90, 0)
 BASE_PICK = posx(380.0, -230.0, 250.0, 0.0, 180.0, 0.0)   # 기본 안전 높이(그리퍼·TCP 설정 후 현장 높이에 맞게 조정)
 BASE_PLACE = posx(380.0, 150.0, 250.0, 0.0, 180.0, 0.0)   # 기본 안전 높이(그리퍼·TCP 설정 후 현장 높이에 맞게 조정)
@@ -17,17 +21,19 @@ def pick_and_place(offset_x, offset_y, work_vel):
     _, sol_init = get_current_posx()
     movejx(approach_pick, vel=60, acc=60, sol=sol_init)
     movel(target_pick, vel=50, acc=100)
-    set_digital_output(2, OFF)
-    set_digital_output(1, ON)   # 그리퍼 닫기 (1번 핀 ON)
-    wait(0.5)
+    set_digital_output(DO_PLACE, 0)
+    set_digital_output(DO_PICK, 1)   # 그리퍼 닫기 (1번 핀 0.5초 펄스)
+    wait(PULSE_SEC)
+    set_digital_output(DO_PICK, 0)
     movel(approach_pick, vel=work_vel, acc=250)
 
     # 2. 이동 및 적재
     movel(approach_place, vel=work_vel, acc=250)
     movel(target_place, vel=50, acc=100)
-    set_digital_output(1, OFF)
-    set_digital_output(2, ON)   # 그리퍼 열기 (2번 핀 ON)
-    wait(0.5)
+    set_digital_output(DO_PICK, 0)
+    set_digital_output(DO_PLACE, 1)  # 그리퍼 열기 (2번 핀 0.5초 펄스)
+    wait(PULSE_SEC)
+    set_digital_output(DO_PLACE, 0)
     movel(approach_place, vel=work_vel, acc=250)
 
 movej(HOME_POS, vel=60, acc=60)

@@ -1,0 +1,2 @@
+@echo off
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8001/bridge/start-order -ContentType 'application/json' -Body '{\"order_id\":\"ord-2\",\"recipe_id\":\"PLACE\"}'"

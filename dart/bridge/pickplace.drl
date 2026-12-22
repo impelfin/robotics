@@ -1,0 +1,28 @@
+PORT = 12346
+DO_PICK = 1
+DO_PLACE = 2
+PULSE_SEC = 0.5
+
+while True:
+    sock = server_socket_open(PORT)
+    ok, rx_bytes = server_socket_read(sock, length=-1, timeout=5.0)
+    if ok and rx_bytes is not None:
+        cmd = rx_bytes.decode("utf-8", errors="ignore").strip().upper()
+        if cmd == "PICK":
+            set_digital_output(DO_PLACE, 0)
+            set_digital_output(DO_PICK, 1)
+            wait(PULSE_SEC)
+            set_digital_output(DO_PICK, 0)
+            server_socket_write(sock, "DONE\n".encode("utf-8"))
+        elif cmd == "PLACE":
+            set_digital_output(DO_PICK, 0)
+            set_digital_output(DO_PLACE, 1)
+            wait(PULSE_SEC)
+            set_digital_output(DO_PLACE, 0)
+            server_socket_write(sock, "DONE\n".encode("utf-8"))
+    server_socket_close(sock)
+
+# & 'C:\Users\hungr\AppData\Local\Python\pythoncore-3.15-64\python.exe' -c "import socket,time; s=socket.create_connection(('192.168.1.100',12346),3); s.sendall(b'PICK\n'); print('SENT PICK'); time.sleep(2); s.sendall(b'PLACE\n'); print('SENT PLACE'); s.close()"
+
+# Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8001/bridge/start-order -ContentType 'application/json' -Body '{"order_id":"ord-1","recipe_id":"PICK"}'
+# Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8001/bridge/start-order -ContentType 'application/json' -Body '{"order_id":"ord-2","recipe_id":"PLACE"}'

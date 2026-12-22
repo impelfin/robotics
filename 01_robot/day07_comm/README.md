@@ -8,6 +8,6 @@
 | `lab7_failure_case.md` | Day 7 소켓 실패 사례 1개 기록 양식 |
 
 ## 실행
-1. 로봇(DART-Platform)에서 `module_motion.drl`과 `robot_server.drl`을 같은 프로젝트에 넣어 실행합니다. (포트 20002는 교육용 예시)
+1. 로봇(DART-Platform)에서 `robot_server.drl` 하나만 실행합니다 (Day 6 `module_motion.drl`의 실기 검증 상수·`pick_and_place` 함수가 파일 안에 포함된 단독 실행본). (포트 20002는 교육용 예시)
 2. 실습 PC에서 `python pc_client.py` 실행 → `JOB_1` / `STATUS` / `EXIT` 입력. (Python 3.10 이상, 추가 패키지 없음)
 3. 타임아웃·연결 끊김이 나면 성공으로 가정하지 말고 상태를 확인합니다. 같은 모션 명령을 자동으로 다시 보내지 않습니다.

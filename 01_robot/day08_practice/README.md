@@ -8,5 +8,5 @@
 | `test_log.md` | 연속 가동·예외 테스트 로그 (JOB_1 5회) |
 
 ## 실행
-1. Day 7과 같이 로봇에서 `robot_server_team.drl`을 실행합니다 (같은 프로젝트에 `module_motion.drl` 필요).
+1. Day 7과 같이 로봇에서 `robot_server_team.drl` 하나만 실행합니다 (Day 6 `module_motion.drl`의 실기 검증 상수·`pick_and_place` 함수가 파일 안에 포함된 단독 실행본).
 2. 같은 프로토콜(`JOB_1~3`, `STATUS`, `RUNNING`/`DONE`/`ERR`/`BUSY`)을 지키고, 계약서 v1을 채워 Day 9로 넘깁니다.

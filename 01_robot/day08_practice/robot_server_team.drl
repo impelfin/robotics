@@ -1,10 +1,64 @@
 # robot_server_team.drl — 팀별 표준 작업 카탈로그 (템플릿, 공통 표준 프로토콜 v1 그대로)
 # 명령/응답 이름·형식은 전원 공통 표준이다. 팀별로 바꾸는 것은 JOB의 물리 동작(좌표·순서·파지)뿐이다.
 # 20002는 교육용 예시 포트이며 DART 기본 포트가 아니다.
+# Day 6 module_motion.drl(실기 검증)의 상수·pick_and_place 함수를 그대로 포함해 이 파일 하나로 단독 실행한다.
+set_velx(120)
+set_accx(250)
+
+DO_PICK = 1
+DO_PLACE = 2
+PULSE_SEC = 0.5
+SETTLE_SEC = 0.3     # 목표 위치 도착 후 정지 대기
+GRIP_WAIT_SEC = 1.0       # 열기(해제) 후 완전 열림 대기
+GRIP_CLOSE_WAIT_SEC = 2.0  # 닫기(파지) 후 완전 파지 대기
+APPROACH_Z = 100.0   # 접근·이동 안전 상승 높이(mm)
+
+HOME_POS = posj(0, 0, 90, 0, 90, 0)
+BASE_PICK = posx(420.0, -230.0, 243.0, 0.0, 180.0, 0.0)   # 기본 안전 높이(그리퍼·TCP 설정 후 현장 높이에 맞게 조정)
+BASE_PLACE = posx(380.0, 200.0, 243.0, 0.0, 180.0, 0.0)   # 기본 안전 높이(그리퍼·TCP 설정 후 현장 높이에 맞게 조정)
+
+def pick_and_place(offset_x, offset_y, work_vel):
+    target_pick = BASE_PICK
+    approach_pick = trans(target_pick, [0, 0, APPROACH_Z, 0, 0, 0], DR_BASE)
+
+    target_place = trans(BASE_PLACE, [offset_x, offset_y, 0, 0, 0, 0], DR_BASE)
+    approach_place = trans(target_place, [0, 0, APPROACH_Z, 0, 0, 0], DR_BASE)
+
+    # 1. 접근 및 파지
+    _, sol_init = get_current_posx()
+    movejx(approach_pick, vel=60, acc=60, sol=sol_init)
+    movel(target_pick, vel=50, acc=100)
+    wait(SETTLE_SEC)
+    set_digital_output(DO_PLACE, 0)
+    set_digital_output(DO_PICK, 1)   # 그리퍼 닫기 (1번 핀 0.5초 펄스)
+    wait(PULSE_SEC)
+    set_digital_output(DO_PICK, 0)
+    wait(GRIP_CLOSE_WAIT_SEC)
+    movel(approach_pick, vel=work_vel, acc=250)
+
+    # 2. 이동 및 적재
+    movel(approach_place, vel=work_vel, acc=250)
+    movel(target_place, vel=50, acc=100)
+    wait(SETTLE_SEC)
+    set_digital_output(DO_PICK, 0)
+    set_digital_output(DO_PLACE, 1)  # 그리퍼 열기 (2번 핀 0.5초 펄스)
+    wait(PULSE_SEC)
+    set_digital_output(DO_PLACE, 0)
+    wait(GRIP_WAIT_SEC)
+    movel(approach_place, vel=work_vel, acc=250)
+
 PORT = 20002
 sock = server_socket_open(PORT)
 tp_log("팀 로봇 서버 대기 중 (192.168.1.100:20002)")
 robot_state = "IDLE"          # IDLE(대기) / BUSY(작업 중) / ERROR
+
+# 서버 시작 시 1회: 안전 홈 위치 이동 + 그리퍼 열기(초기화)
+movej(HOME_POS, vel=60, acc=60)
+set_digital_output(DO_PICK, 0)
+set_digital_output(DO_PLACE, 1)
+wait(PULSE_SEC)
+set_digital_output(DO_PLACE, 0)
+wait(GRIP_WAIT_SEC)
 
 while True:
     res, rx_data = server_socket_read(sock, length=64, timeout=-1)
@@ -27,7 +81,7 @@ while True:
             else:
                 robot_state = "BUSY"
                 server_socket_write(sock, b"RUNNING:JOB_2\n")
-                pick_and_place(0, 60, 150)         # 팀별 좌표·순서로 수정 (물리 동작)
+                pick_and_place(0, -60, 150)        # 팀별 좌표·순서로 수정 (물리 동작)
                 robot_state = "IDLE"
                 server_socket_write(sock, b"DONE:JOB_2\n")
         elif cmd == "JOB_3":
@@ -36,7 +90,7 @@ while True:
             else:
                 robot_state = "BUSY"
                 server_socket_write(sock, b"RUNNING:JOB_3\n")
-                pick_and_place(0, 120, 150)        # 팀별 좌표·순서로 수정 (물리 동작)
+                pick_and_place(0, -120, 150)       # 팀별 좌표·순서로 수정 (물리 동작)
                 robot_state = "IDLE"
                 server_socket_write(sock, b"DONE:JOB_3\n")
         elif cmd == "EXIT":

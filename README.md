@@ -91,8 +91,26 @@ pip install -r 02_web/day14_service/requirements.txt
 | 14 | 내 작은 웹서비스 | `02_web/day14_service/` | `pip install -r requirements.txt` → 템플릿 1개 선택, 기능 1개 완성 |
 | 15 | 정리·회고 | `02_web/day15_wrap/` | README 최종 점검 → 서로 써보기 → 회고 |
 
-> **Day 1~8은 실물 로봇과 DART-Platform/Studio가 있어야 실행됩니다.** 로봇 차례를 기다리는 동안에는 DART-Studio 오프라인 프로젝트로 좌표·경로·DRL 문법·I/O 순서를 미리 확인해 두세요(실제 실행은 강사 승인하 저속으로).
+> **Day 1~8은 실물 로봇과 DART-Platform/Studio가 있어야 실행됩니다.** 로봇 차례를 기다리는 동안에는 DART-Studio 오프라인 프로젝트로 좌표·경로·DRL 문법·I/O 순서를 미리 확인해 두세요(실제 실행은 강사 승인하 저속으로). 실행 순서는 바로 아래 「실물 로봇 없이 오프라인 실행 순서」에 있습니다.
 > **Day 9~15는 실물 로봇 없이 내 PC에서 바로 실행됩니다.**
+
+---
+
+## 실물 로봇 없이 오프라인 실행 순서 (DART-Studio V2 내장 시뮬레이터)
+
+실물 로봇이 없어도 DART-Studio V2에 내장된 시뮬레이터로 `.drl` 파일을 실행해 볼 수 있습니다. (DART-Studio V2 `V2.12.6` 기준)
+
+1. **`Home > Set Robot Type`**에서 로봇 모델을 선택합니다(기본값 `M1013`, 안내 팝업은 `OK`).
+2. **`Home > Run Simulator`**를 클릭합니다 → 뜨는 진행 창은 **닫지 말고** `Running` 표시를 확인합니다.
+3. 이미 연결된 상태라면 **`Home > Disconnect`**를 누르고, **`Target`**을 **`Simulator`**(`127.0.0.1`)로 바꿉니다.
+4. **`Home > Connect`**를 클릭합니다.
+5. `Ctrl+N`(새 프로젝트) 또는 `Ctrl+O`로 프로젝트를 연 뒤 `Project Explorer > Source Files`에서 `.drl` 파일을 엽니다(외부 파일은 우클릭 `Import Existing File`).
+6. 상단 툴바 실행 대상을 **`Virtual`**로 두고 **`Play (F5)`**로 실행합니다(정지 `Shift+F5` / 일시정지 `Ctrl+Alt+Break` / 한 줄씩 `F10`).
+
+- 시뮬레이터에 연결하면 자동 모드 전환 없이 바로 `F5`로 실행할 수 있습니다.
+- 위 내장 시뮬레이터 절차는 **DART-Studio V2(`V2.12.6`)** 기준입니다. V3에는 내장 시뮬레이터가 없고 별도 `DART-Services`(Docker Compose)를 사용합니다.
+- 참고: [DART-Studio Simulator — Doosan Robotics](https://robotics.doosan.com/hc/en-us/articles/16101023157903--DART-Studio-Simulator)
+- 오프라인 실행 성공은 실물 궤적의 안전 검증을 대신하지 않습니다. 실제 실행은 강사 승인 후 저속으로 합니다.
 
 ---
 

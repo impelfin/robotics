@@ -17,14 +17,16 @@ def pick_and_place(offset_x, offset_y, work_vel):
     _, sol_init = get_current_posx()
     movejx(approach_pick, vel=60, acc=60, sol=sol_init)
     movel(target_pick, vel=50, acc=100)
-    set_digital_output(1, ON)   # 그리퍼 닫기 (또는 그리퍼 전용 명령어)
+    set_digital_output(2, OFF)
+    set_digital_output(1, ON)   # 그리퍼 닫기 (1번 핀 ON)
     wait(0.5)
     movel(approach_pick, vel=work_vel, acc=250)
 
     # 2. 이동 및 적재
     movel(approach_place, vel=work_vel, acc=250)
     movel(target_place, vel=50, acc=100)
-    set_digital_output(1, OFF)  # 그리퍼 열기
+    set_digital_output(1, OFF)
+    set_digital_output(2, ON)   # 그리퍼 열기 (2번 핀 ON)
     wait(0.5)
     movel(approach_place, vel=work_vel, acc=250)
 

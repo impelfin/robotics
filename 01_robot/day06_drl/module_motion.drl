@@ -7,17 +7,18 @@ DO_PLACE = 2
 PULSE_SEC = 0.5
 SETTLE_SEC = 0.3     # 목표 위치 도착 후 정지 대기
 GRIP_WAIT_SEC = 1.0  # 펄스 후 그리퍼 완전 개폐 대기
+APPROACH_Z = 100.0   # 접근·이동 안전 상승 높이(mm)
 
 HOME_POS = posj(0, 0, 90, 0, 90, 0)
-BASE_PICK = posx(400.0, -230.0, 240.0, 0.0, 180.0, 0.0)   # 기본 안전 높이(그리퍼·TCP 설정 후 현장 높이에 맞게 조정)
+BASE_PICK = posx(430.0, -230.0, 240.0, 0.0, 180.0, 0.0)   # 기본 안전 높이(그리퍼·TCP 설정 후 현장 높이에 맞게 조정)
 BASE_PLACE = posx(380.0, 150.0, 240.0, 0.0, 180.0, 0.0)   # 기본 안전 높이(그리퍼·TCP 설정 후 현장 높이에 맞게 조정)
 
 def pick_and_place(offset_x, offset_y, work_vel):
     target_pick = BASE_PICK
-    approach_pick = trans(target_pick, [0, 0, 50, 0, 0, 0], DR_BASE)
+    approach_pick = trans(target_pick, [0, 0, APPROACH_Z, 0, 0, 0], DR_BASE)
 
     target_place = trans(BASE_PLACE, [offset_x, offset_y, 0, 0, 0, 0], DR_BASE)
-    approach_place = trans(target_place, [0, 0, 50, 0, 0, 0], DR_BASE)
+    approach_place = trans(target_place, [0, 0, APPROACH_Z, 0, 0, 0], DR_BASE)
 
     # 1. 접근 및 파지
     _, sol_init = get_current_posx()

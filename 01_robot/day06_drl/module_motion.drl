@@ -44,6 +44,12 @@ def pick_and_place(offset_x, offset_y, work_vel):
     movel(approach_place, vel=work_vel, acc=250)
 
 movej(HOME_POS, vel=60, acc=60)
+# 시작 전 그리퍼 열기(초기화)
+set_digital_output(DO_PICK, 0)
+set_digital_output(DO_PLACE, 1)
+wait(PULSE_SEC)
+set_digital_output(DO_PLACE, 0)
+wait(GRIP_WAIT_SEC)
 for i in range(3):
     pick_and_place(offset_x=0, offset_y=i * 40.0, work_vel=150)
 movej(HOME_POS, vel=60, acc=60)

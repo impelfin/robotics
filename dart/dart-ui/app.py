@@ -1,6 +1,7 @@
 import os
 import time
 from typing import Any, Dict, Optional
+from urllib.parse import urlparse
 
 import httpx
 from fastapi import FastAPI, HTTPException
@@ -50,22 +51,22 @@ HTML_PAGE = """<!doctype html>
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <h2 style="margin:0;">DART / RG2 제어 콘솔</h2>
-          <div class="label">Mac FastAPI(8080) → Windows Bridge → DART(12346)</div>
+          <div class="label">Mac FastAPI(8080) → Windows 브릿지 → DART(12346)</div>
         </div>
         <button class="ghost" onclick="refreshStatus()">상태 새로고침</button>
       </div>
       <div class="grid">
         <div class="stat">
-          <div class="label">브릿지 서버 상태</div>
-          <div id="bridgeStatus" class="val">확인 중</div>
-        </div>
-        <div class="stat">
-          <div class="label">로봇 IP / 포트</div>
+          <div class="label">로봇 IP 주소 / 포트</div>
           <div id="robotTarget" class="val">192.168.1.100:12346</div>
         </div>
         <div class="stat">
-          <div class="label">브릿지 주소</div>
-          <div id="bridgeUrl" class="val" style="font-size:12px; font-weight:500;">-</div>
+          <div class="label">브릿지 IP 주소</div>
+          <div id="bridgeIp" class="val">-</div>
+        </div>
+        <div class="stat">
+          <div class="label">브릿지 서버 상태</div>
+          <div id="bridgeStatus" class="val">확인 중</div>
         </div>
       </div>
     </div>
@@ -95,7 +96,7 @@ HTML_PAGE = """<!doctype html>
       try {
         const r = await fetch("/api/status", { cache: "no-store" });
         const d = await r.json();
-        document.getElementById("bridgeUrl").textContent = d.bridge_url;
+        document.getElementById("bridgeIp").textContent = d.bridge_ip || d.bridge_url;
         const st = document.getElementById("bridgeStatus");
         if (d.bridge_reachable) {
           st.textContent = "ONLINE";
@@ -149,6 +150,12 @@ HTML_PAGE = """<!doctype html>
 """
 
 
+def _extract_bridge_ip(bridge_url: str) -> str:
+    parsed = urlparse(bridge_url)
+    host = parsed.hostname or bridge_url
+    return f"{host}:{parsed.port}" if parsed.port else host
+
+
 @app.get("/", response_class=HTMLResponse)
 def index() -> str:
     return HTML_PAGE
@@ -156,18 +163,21 @@ def index() -> str:
 
 @app.get("/api/status")
 async def status() -> Dict[str, Any]:
+    bridge_ip = _extract_bridge_ip(BRIDGE_URL)
     try:
         async with httpx.AsyncClient(timeout=3.0) as client:
             res = await client.get(f"{BRIDGE_URL}/health")
             res.raise_for_status()
             return {
                 "bridge_url": BRIDGE_URL,
+                "bridge_ip": bridge_ip,
                 "bridge_reachable": True,
                 "health": res.json(),
             }
     except Exception as exc:
         return {
             "bridge_url": BRIDGE_URL,
+            "bridge_ip": bridge_ip,
             "bridge_reachable": False,
             "error": str(exc),
         }

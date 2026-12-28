@@ -48,11 +48,10 @@ def pick_and_place(offset_x, offset_y, work_vel):
     movel(approach_place, vel=work_vel, acc=250)
 
 PORT = 20002
-sock = server_socket_open(PORT)
-tp_log("팀 로봇 서버 대기 중 (192.168.1.100:20002)")
 robot_state = "IDLE"          # IDLE(대기) / BUSY(작업 중) / ERROR
 
 # 서버 시작 시 1회: 안전 홈 위치 이동 + 그리퍼 열기(초기화)
+# (재접속 때는 다시 홈 이동하지 않도록 소켓 대기 루프 바깥에 둔다)
 movej(HOME_POS, vel=60, acc=60)
 set_digital_output(DO_PICK, 0)
 set_digital_output(DO_PLACE, 1)
@@ -60,9 +59,21 @@ wait(PULSE_SEC)
 set_digital_output(DO_PLACE, 0)
 wait(GRIP_WAIT_SEC)
 
-while True:
-    res, rx_data = server_socket_read(sock, length=64, timeout=-1)
-    if res > 0:
+running = True
+while running:
+    sock = server_socket_open(PORT)
+    tp_log("팀 로봇 서버 대기 중 (192.168.1.100:20002)")
+    robot_state = "IDLE"      # 새 연결은 항상 IDLE에서 시작 (pick_and_place는 동기 실행이라 작업은 끝난 상태)
+
+    while True:
+        res, rx_data = server_socket_read(sock, length=64, timeout=-1)
+        if res == -3:
+            # 타임아웃: 연결을 유지한 채 계속 대기
+            continue
+        if res <= 0:
+            # 0(클라이언트 종료) / -1(미연결) / -2(소켓 오류): 닫고 재접속 대기
+            tp_log("클라이언트 연결 종료 (res=" + str(res) + "), 재접속 대기")
+            break
         cmd = rx_data.decode('utf-8').strip()
         if cmd == "STATUS":
             server_socket_write(sock, ("STATE:" + robot_state + "\n").encode('utf-8'))
@@ -95,8 +106,9 @@ while True:
                 server_socket_write(sock, b"DONE:JOB_3\n")
         elif cmd == "EXIT":
             server_socket_write(sock, b"BYE\n")
+            running = False
             break
         else:
             server_socket_write(sock, b"ERR:UNKNOWN_CMD\n")
 
-server_socket_close(sock)
+    server_socket_close(sock)

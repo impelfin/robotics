@@ -1,7 +1,7 @@
 import socket
 import sys
 
-ROBOT_IP = "192.168.1.200"  # 두산 협동로봇 고정 IP
+ROBOT_IP = "192.168.1.100"  # 두산 협동로봇 고정 IP
 ROBOT_PORT = 20002
 TIMEOUT_S = 5.0  # 연결 및 일반 응답/첫 응답 대기 (이 시간 안에 응답이 없으면 타임아웃)
 JOB_TIMEOUT_S = 30.0  # RUNNING: 수신 후 DONE:/ERR:/BUSY: 대기 (실제 작업 실행 시간 고려)

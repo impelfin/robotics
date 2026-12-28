@@ -3,7 +3,7 @@
 | 파일 | 쓰임 |
 | :--- | :--- |
 | `robot_server.drl` | 로봇에서 실행하는 소켓 서버 (공통 표준 프로토콜 v1: `JOB_1~3`, `STATUS`, `EXIT`) |
-| `pc_client.py` | PC에서 실행하는 Python 클라이언트 (타임아웃 5초, 자동 재시도 없음) |
+| `pc_client.py` | PC에서 실행하는 Python 클라이언트 (첫 응답 5초 / 작업 완료 대기 30초, 자동 재시도 없음) |
 | `protocol_v1.md` | 로봇 소켓 프로토콜 v1 메모 (전원 공통, 팀별 변경 금지 — `docs/protocol_v1.md`와 같은 내용) |
 | `lab7_failure_case.md` | Day 7 소켓 실패 사례 1개 기록 양식 |
 

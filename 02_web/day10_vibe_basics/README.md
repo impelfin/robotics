@@ -16,4 +16,10 @@ pip install fastapi uvicorn
 uvicorn app:app --reload --port 8000
 ```
 
+`Makefile`이 있으니 의존성을 설치한 뒤에는 짧게 실행할 수 있습니다 (기본 타깃 `all`).
+
+```bash
+make    # = uvicorn app:app --reload --port 8000
+```
+
 → `index.html`을 브라우저로 열고 버튼을 클릭합니다. API 확인은 http://localhost:8000/docs

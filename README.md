@@ -25,8 +25,8 @@
 ├─ 00_setup/                       Day 1: 설치 전 기록표, 네트워크 점검, 조그 기록
 ├─ 01_robot/                       Day 2~8: 로봇 실습 자료 (일차별 폴더)
 │  ├─ day02_coordinate/            coordinate_record.md
-│  ├─ day03_motion/                cycle_time_log.md
-│  ├─ day04_gripper/               gripper_setup.md, io_map.md, io_interlock_pseudo.md
+│  ├─ day03_gripper/               gripper_setup.md, io_map.md, io_interlock_pseudo.md
+│  ├─ day04_motion/                cycle_time_log.md
 │  ├─ day05_force/                 force_safety_checklist.md, force_params.md
 │  ├─ day06_drl/                   module_motion.drl, drl_compare.md
 │  ├─ day07_comm/                  robot_server.drl, pc_client.py, protocol_v1.md, lab7_failure_case.md
@@ -77,8 +77,8 @@ pip install -r 02_web/day14_service/requirements.txt
 | :---: | :--- | :--- | :--- |
 | 1 | 설치·네트워크·조그 | `00_setup/` | PowerShell에서 `.\net_check.ps1` 실행, 기록표 작성 |
 | 2 | 좌표계·직접 교시 | `01_robot/day02_coordinate/` | 실물 로봇 측정 → `coordinate_record.md` 기록 |
-| 3 | 모션·팔레타이징 | `01_robot/day03_motion/` | 실물 로봇 실행 → `cycle_time_log.md` 기록 |
-| 4 | 그리퍼·DI/DO | `01_robot/day04_gripper/` | 브라우저에서 `http://192.168.1.1` → 기록 |
+| 3 | 그리퍼·DI/DO | `01_robot/day03_gripper/` | 브라우저에서 `http://192.168.1.1` → 기록 |
+| 4 | 모션·팔레타이징 | `01_robot/day04_motion/` | 실물 로봇 실행 → `cycle_time_log.md` 기록 |
 | 5 | 힘 제어·순응 제어 | `01_robot/day05_force/` | 체크리스트 확인 후 `force_params.md` 기록 |
 | 6 | DRL 기초·함수 1개 | `01_robot/day06_drl/` | DART-Studio에 `module_motion.drl` 추가 → 시뮬레이터 확인 |
 | 7 | TCP/IP 소켓 통신 | `01_robot/day07_comm/` | 로봇에서 `robot_server.drl` 실행 → PC에서 `python pc_client.py` |

@@ -6,8 +6,8 @@
 | 폴더 | Day | 내용 |
 | :--- | :---: | :--- |
 | `day02_coordinate/` | 2 | `coordinate_record.md` — Payload·TCP·User 좌표 기록표 |
-| `day03_motion/` | 3 | `cycle_time_log.md` — 사이클 타임 비교표·Pallet 3×3 메모 |
-| `day04_gripper/` | 4 | `gripper_setup.md`, `io_map.md`, `io_interlock_pseudo.md` |
+| `day03_gripper/` | 3 | `gripper_setup.md`, `io_map.md`, `io_interlock_pseudo.md` |
+| `day04_motion/` | 4 | `cycle_time_log.md` — 사이클 타임 비교표·Pallet 3×3 메모 |
 | `day05_force/` | 5 | `force_safety_checklist.md`, `force_params.md` |
 | `day06_drl/` | 6 | `module_motion.drl` (DRL 함수 1개), `drl_compare.md` |
 | `day07_comm/` | 7 | `robot_server.drl`, `pc_client.py`, `protocol_v1.md`, `lab7_failure_case.md` |

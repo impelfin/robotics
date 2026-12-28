@@ -32,7 +32,8 @@ STATUS_CMD = "STATUS"                         # 로봇 상태 조회 명령
 # 실물 모드(real)에서만 쓰는 값
 ROBOT_IP = "192.168.1.100"     # 두산 협동로봇 (교육장 고정 IP)
 ROBOT_PORT = 20002             # 교육용 예시 포트
-ROBOT_TIMEOUT_S = 10.0         # 로봇 응답 대기 최대 시간(초). 타임아웃 시 성공으로 가정하지 않는다.
+ROBOT_TIMEOUT_S = 10.0         # 연결·STATUS·첫 응답 대기 최대 시간(초). 타임아웃 시 성공으로 가정하지 않는다.
+ROBOT_JOB_TIMEOUT_S = 30.0     # RUNNING: 수신 후 DONE:/ERR:/BUSY: 대기 최대 시간(초). 실제 작업 실행 시간 고려.
 
 # 가짜 로봇(mock)에서만 쓰는 값
 MOCK_WORK_SECONDS = 5.0        # 가짜 로봇이 일하는 시간(5초)
@@ -107,6 +108,7 @@ def read_until_final(sock: socket.socket, request_id: str) -> str:
                 continue
             add_log(request_id, f"로봇 응답: {resp}")
             if resp.startswith("RUNNING"):
+                sock.settimeout(ROBOT_JOB_TIMEOUT_S)   # 작업 실행 중에는 DONE/ERR/BUSY까지 더 오래 기다린다
                 continue                  # DONE 또는 ERR/BUSY가 올 때까지 계속 기다린다
             if resp.startswith("DONE"):
                 return "DONE"
@@ -200,9 +202,12 @@ def robot_worker() -> None:
                 mock_execute()
             else:
                 # 3-real) 실물 로봇에 공통 표준 명령(JOB_x\n)을 보내고 응답을 해석한다
-                sock.sendall((job_id + "\n").encode("utf-8"))
-                add_log(request_id, f"로봇으로 전송: {job_id} (개행 포함)")
-                result = read_until_final(sock, request_id)
+                try:
+                    sock.sendall((job_id + "\n").encode("utf-8"))
+                    add_log(request_id, f"로봇으로 전송: {job_id} (개행 포함)")
+                    result = read_until_final(sock, request_id)
+                finally:
+                    sock.settimeout(ROBOT_TIMEOUT_S)  # 완료/오류/탈출 시 첫 응답 대기 시간으로 복원
                 if result.startswith("BUSY"):
                     # 로봇이 작업 중이라 실행하지 않았다는 뜻 — 성공이 아니다. 자동 재시도 금지.
                     robot_status.update(

@@ -1,0 +1,19 @@
+# Python 캐시 / 바이트코드
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 환경 변수
+.env
+
+# OS 잔여 파일
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 임시 / 에디터 파일
+*.tmp
+*.swp
+*.swo
+*~
